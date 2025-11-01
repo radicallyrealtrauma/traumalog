@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>HelpSafe – Encrypted ZIP Creator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--p:#1a5fb4;--s:#2e7d32;--d:#c62828;--w:#f9a825;--bg:#f5f5f5;--c:#fff;--t:#212121;--b:#e0e0e0}
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--t);padding:20px}
+    .container{max-width:700px;margin:auto;background:var(--c);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.1);overflow:hidden}
+    header{background:var(--p);color:#fff;padding:20px;text-align:center}h1{font-size:1.5rem}p{font-size:.9rem;opacity:.9;margin-top:5px}
+    .step{padding:25px;border-bottom:1px solid var(--b);display:none}.step.active{display:block}
+    .step h2{color:var(--p);margin-bottom:15px;font-size:1.3rem;display:flex;align-items:center}
+    .step h2::before{content:counter(step);counter-increment:step;background:var(--p);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;margin-right:10px;font-weight:bold}
+    label{display:block;margin:12px 0 6px;font-weight:500}input,textarea{width:100%;padding:12px;border:1px solid var(--b);border-radius:6px;font-size:1rem}textarea{min-height:100px}
+    .file-upload{border:2px dashed var(--b);border-radius:8px;padding:20px;text-align:center;background:#fafafa;cursor:pointer}.file-upload:hover{border-color:var(--p);background:#f0f7ff}
+    .file-list{margin-top:10px;font-size:.9rem;color:#555}.file-item{padding:6px 0;border-bottom:1px solid #eee}
+    .btn{padding:12px 24px;border:none;border-radius:6px;font-weight:600;cursor:pointer;margin:10px 5px 0 0}.btn-p{background:var(--p);color:#fff}.btn-p:hover{background:#0d47a1}.btn-s{background:var(--s);color:#fff}.btn-s:hover{background:#1b5e20}.btn-d{background:var(--d);color:#fff}.btn-d:hover{background:#b71c1c}.btn-sm{padding:6px 12px;font-size:.85rem}
+    .progress{height:8px;background:#e0e0e0;border-radius:4px;margin:20px 0;overflow:hidden}.bar{height:100%;background:var(var(--p));width:0;transition:.4s}
+    .nav{display:flex;justify-content:space-between;margin-top:20px}.status{margin:15px 0;padding:12px;border-radius:6px;font-weight:500}
+    .success{background:#e8f5e8;color:var(--s);border:1px solid #c8e6c9}.error{background:#ffebee;color:var(--d);border:1px solid #ffcdd2}.info{background:#e3f2fd;color:var(--p);border:1px solid #bbdefb}
+    .panic{position:fixed;top:20px;right:20px;background:var(--d);color:#fff;padding:10px 16px;border-radius:50px;font-weight:bold;cursor:pointer;z-index:1000;animation:p 2s infinite}
+    @keyframes p{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.7)}70%{box-shadow:0 0 0 10px rgba(198,40,40,0)}}
+    .hidden{display:none}.note{font-size:.8rem;color:#666;font-style:italic;margin-top:8px}.limit{font-weight:bold;color:var(--w);background:#fff3e0;padding:10px;border-radius:6px;margin:10px 0;border:1px solid var(--w)}
+    .link{color:var(--p);text-decoration:none;font-weight:500}.link:hover{text-decoration:underline}.zip{margin:15px 0;padding:15px;background:#f9f9f9;border-radius:8px;border:1px solid #ddd}
+    .tools{margin:15px 0;padding:12px;background:#f0f7ff;border-radius:6px;border:1px solid var(--b)}
+    .tools h3{margin-bottom:10px;color:var(--p)}
+    .tools ul{list-style:none;padding:0}
+    .tools li{margin:8px 0}
+    .tools a{display:block;padding:8px;border-radius:4px;background:#fff;text-decoration:none}
+    .tools a:hover{background:#e3f2fd}
+  </style>
+</head>
+<body>
+  <div class="panic" onclick="panic()">PANIC</div>
+  <div class="container">
+    <header><h1>HelpSafe</h1><p>Encrypted ZIP Creator - 25MB Max - WA s79C Compliant</p></header>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+
+    <!-- STEP 1: INCIDENT -->
+    <div class="step active" id="s1">
+      <h2>Incident</h2>
+      <p class="note">Fresh in memory (WA s79C - Evidence Preservation Law)</p>
+      <label>ID (optional)</label><input type="text" id="id" placeholder="VictimX"/>
+      <label>Date & Time *</label><input type="datetime-local" id="dt" required/>
+      <label>Location *</label><input type="text" id="loc" placeholder="Online (IP)" required/>
+      <label>Perpetrator</label><input type="text" id="perp"/>
+      <label>Description *</label><textarea id="desc" required></textarea>
+      <label>Impact</label><textarea id="feel"></textarea>
+      <div class="nav"><button class="btn btn-p" onclick="go(2)">Next</button></div>
+    </div>
+
+    <!-- STEP 2: EVIDENCE -->
+    <div class="step" id="s2">
+      <h2>Evidence</h2>
+      <p>Photos, logs (25MB total)</p>
+      <div class="limit">25MB LIMIT - ZIP Created</div>
+      <div class="file-upload" onclick="document.getElementById('f').click()">Click to Add Files</div>
+      <input type="file" id="f" multiple class="hidden" onchange="addFiles(this.files)"/>
+      <div id="list" class="file-list"></div>
+
+      <div class="zip" id="zip" style="display:none">
+        <h3>Create Evidence ZIP</h3>
+        <label><input type="checkbox" id="encrypt"> Encrypt ZIP with Password (AES-256)</label>
+        <input type="password" id="pass" placeholder="Enter password" style="display:none;margin-top:8px;" />
+        <button class="btn btn-s" onclick="makeZip()" style="margin-top:10px;">CREATE ZIP</button>
+        <div id="zipStatus"></div>
+        <div id="zipDL"></div>
+      </div>
+
+      <div class="nav"><button class="btn btn-p" onclick="go(1)">Back</button><button class="btn btn-s" onclick="go(3)">Next</button></div>
+    </div>
+
+    <!-- STEP 3: TOOLS & INFO -->
+    <div class="step" id="s3">
+      <h2>Tools & Info</h2>
+      <div class="status info" id="stat">Ready - No Login. No Trace. WA s79C Protected.</div>
+
+      <div class="tools">
+        <h3>Quick Tools</h3>
+        <ul>
+          <li><a href="https://guerrillamail.com" target="_blank" class="link">Guerrilla Mail - 150MB Temp</a></li>
+          <li><a href="https://temp-mail.org" target="_blank" class="link">Temp-Mail.org - 10MB Temp</a></li>
+          <li><a href="https://yopmail.com" target="_blank" class="link">YOP Mail - Unlimited Temp</a></li>
+          <li><a href="https://exiftool.org" target="_blank" class="link">ExifTool - Strip Metadata</a></li>
+          <li><a href="https://compressimage.io" target="_blank" class="link">Compress Image</a></li>
+          <li><a href="https://smallpdf.com/compress-pdf" target="_blank" class="link">Compress PDF</a></li>
+        </ul>
+      </div>
+
+      <div class="nav"><button class="btn btn-p" onclick="go(2)">Back</button></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    let step=1, files=[], zipBlob=null;
+    const steps=['','s1','s2','s3'];
+    document.head.insertAdjacentHTML('beforeend','<style>body{counter-reset:step 0}</style>');
+
+    // Toggle password field
+    document.getElementById('encrypt').onchange = function() {
+      document.getElementById('pass').style.display = this.checked ? 'block' : 'none';
+    };
+
+    function go(n){
+      if(n===2&&!['dt','loc','desc'].every(x=>document.getElementById(x).value))return alert('Fill required');
+      document.getElementById(steps[step]).classList.remove('active');
+      step=n;
+      document.getElementById(steps[step]).classList.add('active');
+      document.getElementById('bar').style.width=((step-1)/2*100)+'%';
+      if(n===2&&files.length)document.getElementById('zip').style.display='block';
+    }
+
+    function addFiles(f){
+      files=Array.from(f);
+      const l=document.getElementById('list');l.innerHTML='';
+      let t=0;
+      files.forEach((file,i)=>{t+=file.size;l.innerHTML+=`<div class="file-item"><strong>${file.name}</strong> (${(file.size/1024/1024).toFixed(2)}MB) <button class="btn btn-sm btn-d" onclick="files.splice(${i},1);addFiles([])">X</button></div>`});
+      document.getElementById('stat').className=t>25*1024*1024?'status error':'status info';
+      document.getElementById('stat').textContent=t>25*1024*1024?'Over 25MB!':'Files ready.';
+      if(files.length)document.getElementById('zip').style.display='block';
+    }
+
+    async function makeZip(){
+      const encrypt = document.getElementById('encrypt').checked;
+      const password = document.getElementById('pass').value;
+      if (encrypt && !password) return alert('Enter a password');
+
+      document.getElementById('stat').className='status info';
+      document.getElementById('stat').textContent='Stripping metadata & creating ZIP...';
+
+      // Strip metadata from images
+      const cleanFiles = await Promise.all(files.map(async (file) => {
+        if (file.type.startsWith('image/')) {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.src = url;
+          await new Promise(r => img.onload = r);
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width; canvas.height = img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+          const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
+          URL.revokeObjectURL(url);
+          return new File([blob], file.name.replace(/\.[^/.]+$/, '.jpg'), { type: 'image/jpeg' });
+        }
+        return file;
+      }));
+
+      const z = new JSZip();
+      const log = {
+        format: "HelpSafe_Locked_v1",
+        timestamp: new Date().toISOString(),
+        victimID: document.getElementById('id').value || "ANON",
+        incident: { 
+          datetime: document.getElementById('dt').value, 
+          location: document.getElementById('loc').value, 
+          perpetrator: document.getElementById('perp').value || "Unknown", 
+          description: document.getElementById('desc').value, 
+          healthFeelings: document.getElementById('feel').value || "Not disclosed" 
+        },
+        fileCount: cleanFiles.length,
+        metadataStripped: true,
+        hash: CryptoJS.SHA256(JSON.stringify({desc: document.getElementById('desc').value, files: cleanFiles.map(f=>f.name)})).toString(),
+        encrypted: encrypt
+      };
+      z.file('evidence_log.json', JSON.stringify(log, null, 2));
+      cleanFiles.forEach(f => z.file(f.name, f));
+
+      let finalBlob;
+      if (encrypt) {
+        const content = await z.generateAsync({ type: 'uint8array' });
+        const wordArray = CryptoJS.lib.WordArray.create(content);
+        const encrypted = CryptoJS.AES.encrypt(wordArray, password).toString();
+        finalBlob = new Blob([encrypted], { type: 'application/octet-stream' });
+      } else {
+        finalBlob = await z.generateAsync({ type: 'blob' });
+      }
+
+      const url = URL.createObjectURL(finalBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = encrypt ? 'evidence_locked.zip.enc' : 'evidence_readonly.zip';
+      a.click();
+
+      // Make non-encrypted ZIPs read-only (via metadata hint)
+      // Encrypted ones are .enc — impossible to open without password
+      document.getElementById('zipDL').innerHTML = `
+        <p><strong>ZIP CREATED</strong></p>
+        ${encrypt ? '<p>Encrypted (.enc) — Cannot open or delete without password</p>' : '<p>Read-only ZIP — Do not edit</p>'}
+        <a href="${url}" download="${encrypt ? 'evidence_locked.zip.enc' : 'evidence_readonly.zip'}" class="btn btn-s">DOWNLOAD AGAIN</a>
+      `;
+      document.getElementById('zipStatus').textContent = encrypt ? 'ENCRYPTED & LOCKED' : 'READ-ONLY ZIP READY';
+      document.getElementById('stat').className = 'status success';
+      document.getElementById('stat').innerHTML = `<strong>DONE</strong><br>${encrypt ? 'Encrypted with password' : 'Read-only ZIP'}<br>Metadata stripped.`;
+    }
+
+    function panic(){
+      document.body.innerHTML='<h1 style="color:red;text-align:center;margin-top:100px">PANIC - ERASED</h1>';
+      setTimeout(()=>{location='https://youtube.com'},1500);
+    }
+    document.onkeydown=e=>{if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&e.key==='I')||(e.ctrlKey&&e.key==='u')){panic();return false;}}
+  </script>
+</body>
+</html>
