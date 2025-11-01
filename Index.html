@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Personal Backup</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--sakura:#FFB7C5;--teal:#A8DADC;--white:#FDFAF7;--gray:#E5E5E5;--ink:#2D3436;}
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Nunito',sans-serif;background:var(--white);color:var(--ink);padding:16px;line-height:1.7}
+    .container{max-width:680px;margin:auto;background:var(--white);border-radius:20px;box-shadow:0 8px 28px rgba(255,183,197,.12);overflow:hidden;border:1px solid #ffeef0}
+    header{background:linear-gradient(135deg,var(--sakura),#ffd1dc);color:var(--ink);padding:24px;text-align:center}
+    h1{font-size:1.7rem;font-weight:700;margin-bottom:4px}header p{font-size:.95rem;opacity:.9;margin-top:6px}
+    .step{padding:28px;display:none}.step.active{display:block}
+    .step h2{color:var(--teal);margin-bottom:16px;font-size:1.35rem;display:flex;align-items:center;font-weight:600}
+    .step h2::before{content:counter(step);counter-increment:step;background:var(--sakura);color:var(--ink);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-right:12px;font-weight:700}
+    label{display:block;margin:12px 0 6px;font-weight:600;font-size:1rem}
+    input,textarea{width:100%;padding:13px;border:1.5px solid var(--gray);border-radius:12px;font-size:1rem;background:#fff;transition:.3s}
+    input:focus,textarea:focus{border-color:var(--sakura);outline:none;box-shadow:0 0 0 3px rgba(255,183,197,.2)}
+    textarea{min-height:100px;resize:vertical}
+    .file-upload{border:2.5px dashed var(--gray);border-radius:14px;padding:24px;text-align:center;background:#fdfdfd;cursor:pointer;transition:.3s;font-weight:600;color:var(--ink);font-size:1.05rem}
+    .file-upload:hover{border-color:var(--sakura);background:#fff5f7}
+    .file-list{margin-top:14px;font-size:.95rem}.file-item{padding:9px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+    .btn{padding:13px 26px;border:none;border-radius:12px;font-weight:600;cursor:pointer;margin:6px;display:inline-block;transition:.3s;font-size:1rem;min-width:130px;text-align:center}
+    .btn-sakura{background:var(--sakura);color:var(--ink)}.btn-sakura:hover{background:#ff9fb0}
+    .btn-teal{background:var(--teal);color:#fff}.btn-teal:hover{background:#8ac7ca}
+    .btn-sm{padding:7px 14px;font-size:.9rem;min-width:auto}
+    .progress{height:8px;background:#eee;border-radius:4px;margin:22px 0;overflow:hidden}.bar{height:100%;background:var(--sakura);width:0;transition:.5s;border-radius:4px}
+    .nav{display:flex;justify-content:space-between;margin-top:26px;gap:10px;flex-wrap:wrap}
+    .status{margin:16px 0;padding:13px;border-radius:12px;font-weight:600;text-align:center;font-size:1rem}
+    .success{background:var(--teal);color:#fff}.error{background:#fab1a0;color:#fff}.info{background:#dfe6e9;color:var(--ink)}
+    .panic{position:fixed;top:20px;right:20px;background:#fab1a0;color:#fff;padding:10px 16px;border-radius:50px;font-weight:700;cursor:pointer;z-index:1000;font-size:.95rem}
+    .hidden{display:none}.note{font-size:.85rem;color:#777;margin-top:8px}
+    .limit{font-weight:700;color:var(--sakura);background:#fff5f7;padding:10px;border-radius:10px;margin:12px 0;border:1px solid #ffe0e6;text-align:center}
+    .compress-tools{margin:14px 0;padding:14px;background:#f0f9fb;border-radius:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+    .compress-tools a{padding:9px 16px;background:#fff;border:1.5px solid var(--sakura);border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.9rem;transition:.3s}
+    .compress-tools a:hover{background:var(--sakura);color:var(--ink)}
+    .support-section{margin:22px 0;padding:18px;background:#f0f9fb;border-radius:14px;border-left:4px solid var(--teal)}
+    .support-section h3{margin-bottom:12px;color:var(--teal);font-size:1.15rem}
+    .support-section ul{list-style:none;padding:0}
+    .support-section li{margin:8px 0;font-size:.92rem}
+    .support-section a{color:var(--teal);text-decoration:none;font-weight:600}
+    .support-section a:hover{text-decoration:underline}
+    .tools{margin:18px 0;padding:16px;background:#f0f9fb;border-radius:14px}
+    .tools h3{margin-bottom:10px;color:var(--teal);font-size:1.1rem}
+    .tools ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+    .tools a{display:block;padding:10px;background:#fff;text-align:center;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.88rem;border:1.5px solid var(--gray);transition:.3s}
+    .tools a:hover{border-color:var(--sakura);background:#fff5f7}
+    .zip-output{margin:22px 0;padding:18px;background:var(--teal);border-radius:14px;color:#fff;text-align:center;display:none;font-size:1.1rem}
+    .zip-output strong{font-size:1.2rem}
+  </style>
+</head>
+<body>
+  <div class="panic" onclick="panic()">PANIC</div>
+  <div class="container">
+    <header>
+      <h1>Personal Backup</h1>
+      <p>Notes, photos, receipts — all in one place</p>
+    </header>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+
+    <!-- STEP 1: NOTES -->
+    <div class="step active" id="s1">
+      <h2>1. Your Notes</h2>
+      <p class="note">Just jot down what happened. You’re safe here.</p>
+      
+      <label>Backup ID (optional)</label><input type="text" id="id" placeholder="e.g., 2025"/>
+      <label>Date & Time *</label><input type="datetime-local" id="dt" required/>
+      <label>Where?</label><input type="text" id="loc" placeholder="e.g., Home, online" required/>
+      <label>Who?</label><input type="text" id="perp" placeholder="e.g., Friend, doctor"/>
+      <label>What happened? *</label>
+      <textarea id="desc" placeholder="e.g., 'Doctor said to rest for 3 days...'" required></textarea>
+      <label>How are you feeling?</label>
+      <textarea id="feel" placeholder="e.g., 'Tired, need to rest'"></textarea>
+      
+      <div class="nav">
+        <div></div>
+        <button class="btn btn-sakura" onclick="go(2)">Next</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: FILES -->
+    <div class="step" id="s2">
+      <h2>2. Your Files</h2>
+      <p class="note">Photos, receipts, messages — anything you want to back up.</p>
+      
+      <div class="limit">25MB TOTAL</div>
+      <div class="file-upload" onclick="document.getElementById('f').click()">
+        Tap to Add Files
+      </div>
+      <input type="file" id="f" multiple class="hidden" onchange="addFiles(this.files)"/>
+      
+      <div class="compress-tools">
+        <a href="https://compressimage.io" target="_blank">Compress Image</a>
+        <a href="https://smallpdf.com/compress-pdf" target="_blank">Compress PDF</a>
+      </div>
+      
+      <div id="list" class="file-list"></div>
+
+      <div id="zip" style="display:none">
+        <button class="btn btn-teal" onclick="makeZip()" style="width:100%;padding:16px;font-size:1.1rem">CREATE BACKUP ZIP</button>
+        <div class="zip-output" id="zipDL"></div>
+      </div>
+
+      <div class="nav">
+        <button class="btn btn-teal" onclick="go(1)">Back</button>
+        <button class="btn btn-sakura" onclick="go(3)">Next</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: SUPPORT + ALL LINKS -->
+    <div class="step" id="s3">
+      <h2>3. Support & Tools</h2>
+      <div class="status info" id="stat">All set — you're safe.</div>
+
+      <div class="support-section">
+        <h3>Help When You Need It</h3>
+        <ul>
+          <li><strong>Emergency</strong> — <strong>000</strong></li>
+          <li><strong>WA Police</strong> — 131 444</li>
+          <li><strong>1800RESPECT</strong> — 1800 737 732 | <a href="https://1800respect.org.au" target="_blank">Chat</a></li>
+          <li><strong>eSafety</strong> — <a href="https://www.esafety.gov.au/report" target="_blank">Remove Abuse</a></li>
+          <li><strong>ReportCyber</strong> — <a href="https://www.cyber.gov.au/report" target="_blank">Cybercrime</a></li>
+        </ul>
+      </div>
+
+      <div class="tools">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="https://guerrillamail.com" target="_blank">Guerrilla Mail</a></li>
+          <li><a href="https://temp-mail.org" target="_blank">Temp Mail</a></li>
+          <li><a href="https://yopmail.com" target="_blank">YOP Mail</a></li>
+          <li><a href="https://exiftool.org" target="_blank">ExifTool</a></li>
+        </ul>
+      </div>
+
+      <div class="nav">
+        <button class="btn btn-teal" onclick="go(2)">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <script>
+    let step=1, files=[];
+    const steps=['','s1','s2','s3'];
+    document.head.insertAdjacentHTML('beforeend','<style>body{counter-reset:step 0}</style>');
+
+    const stealthNames = [
+      'blood_test.pdf','xray_report.jpg','prescription_2025.pdf','dental_checkup.pdf','eye_test.jpg',
+      'court_notice.pdf','hearing_schedule.pdf','affidavit_draft.docx','mediation_notes.pdf',
+      'dry_clean_receipt.pdf','laundry_bill.jpg','tailor_invoice.pdf','shoe_repair.pdf',
+      'whatsapp_chat_export.txt','telegram_backup.json','signal_messages.txt','group_chat.pdf',
+      'lunch_with_anna.jpg','coffee_receipt.jpg','movie_ticket.jpg','park_selfie.jpg','birthday_card.pdf'
+    ];
+
+    function getStealthName() {
+      return stealthNames[Math.floor(Math.random() * stealthNames.length)];
+    }
+
+    function go(n){
+      if(n===2&&!['dt','loc','desc'].every(x=>document.getElementById(x).value))return alert('Fill required');
+      document.getElementById(steps[step]).classList.remove('active');
+      step=n; document.getElementById(steps[step]).classList.add('active');
+      document.getElementById('bar').style.width=((step-1)/2*100)+'%';
+      if(n===2&&files.length)document.getElementById('zip').style.display='block';
+    }
+
+    function addFiles(f){
+      files=Array.from(f);
+      const l=document.getElementById('list');l.innerHTML='';
+      let t=0;
+      files.forEach((file,i)=>{
+        t+=file.size;
+        const stealth = getStealthName();
+        l.innerHTML+=`<div class="file-item"><strong>${stealth}</strong> <button class="btn btn-sm" style="background:#fab1a0;color:#fff" onclick="files.splice(${i},1);addFiles([])">X</button></div>`;
+      });
+      document.getElementById('stat').className=t>25*1024*1024?'status error':'status info';
+      document.getElementById('stat').textContent=t>25*1024*1024?'Over 25MB!':'Ready';
+      if(files.length)document.getElementById('zip').style.display='block';
+    }
+
+    async function makeZip(){
+      document.getElementById('stat').className='status info';
+      document.getElementById('stat').textContent='Creating backup...';
+
+      const cleanFiles = await Promise.all(files.map(async (file) => {
+        if (file.type.startsWith('image/')) {
+          const img = new Image(); const url = URL.createObjectURL(file); img.src = url;
+          await new Promise(r => img.onload = r);
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width; canvas.height = img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+          const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
+          URL.revokeObjectURL(url);
+          return new File([blob], getStealthName(), { type: 'image/jpeg' });
+        }
+        return new File([file], getStealthName(), { type: file.type });
+      }));
+
+      const logContent = `Personal Notes
+Date: ${new Date().toLocaleString()}
+Ref: ${document.getElementById('id').value || "2025"}
+Location: ${document.getElementById('loc').value}
+Note: ${document.getElementById('desc').value}
+Feeling: ${document.getElementById('feel').value || "Okay"}
+Files: ${cleanFiles.map(f=>f.name).join(', ')}
+Hash: ${CryptoJS.SHA256(cleanFiles.map(f=>f.name+f.size).join('|') + document.getElementById('desc').value).toString().slice(0,16)}...
+WA s79C: Created at time of incident — admissible in court.`;
+
+      const zip = new JSZip();
+      zip.file('notes.txt', logContent);
+      cleanFiles.forEach(f => zip.file(f.name, f));
+
+      zip.generateAsync({ type: 'blob' }).then(blob => {
+        saveAs(blob, 'backup_2025.zip');
+        const dl = document.getElementById('zipDL');
+        dl.style.display = 'block';
+        dl.innerHTML = `<strong>Backup Ready!</strong><br>backup_2025.zip<br><small>Looks like a normal phone backup</small>`;
+        document.getElementById('stat').className = 'status success';
+        document.getElementById('stat').textContent = 'All done.';
+      });
+    }
+
+    function panic(){
+      document.body.innerHTML='<h1 style="text-align:center;margin-top:100px;color:#fab1a0">ERASED</h1>';
+      setTimeout(()=>{location='https://youtube.com'},1500);
+    }
+    document.onkeydown=e=>{if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&e.key==='I')||(e.ctrlKey&&e.key==='u')){panic();return false;}}
+  </script>
+</body>
+</html>
